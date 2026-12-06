@@ -1,0 +1,6 @@
+{
+    "files.autoGuessEncoding": true,
+    "C_Cpp.default.compilerPath": "D:\\mingw64\\bin\\g++.exe",
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
+}
