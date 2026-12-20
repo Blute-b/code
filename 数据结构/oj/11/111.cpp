@@ -1,33 +1,49 @@
-#include <stdio.h>
-
-#define MAXN 105
-
-typedef struct Node{
-    int x,y;
-    int dir;
-}Node;
-
-int maze[MAXN][MAXN];
-int vis[MAXN][MAXN];
-Node path[MAXN * MAXN];
-
-int dx[5] = {0,0,1,0,-1};
-int dy[5] = {0,1,0,-1,0};
+#include <iostream>
+#include <stack>
+#include <string>
+using namespace std;
 
 int main()
 {
-    int m,n;
-    scanf("%d %d",&m,&n);
+    int t;
+    cin >> t;
 
-    int sx,sy,ex,ey;
-    scanf("%d %d",&sx,&sy);
-    scanf("%d %d",&ex,&ey);
+    while(t--){
+        string s;
+        cin >> s;
 
-    for(int i = 1 ; i <= m ; i++){
-        for(int j = 1 ; j <= n ; j++){
-            scanf("%d",&maze[i][j]);
+        stack<char> st;
+        bool ok = true;
+
+        for(int i = 0 ; s[i] != '\0' ; i++){
+            char c = s[i];
+
+            if(c == '(' || c == '[' || c == '{'){
+                st.push(c);
+            }else{
+                if(st.empty()){
+                    ok = false;
+                    break;
+                }
+
+                char left = st.top();
+                if((c == ')' && left == '(')
+                   || (c == ']' && left == '[')
+                   || (c == '}' && left == '{')){
+                    st.pop();
+                }else{
+                    ok = false;
+                    break;
+                }
+            }
+        }
+
+        if(ok && st.empty()){
+            cout << "yes\n";
+        }else{
+            cout << "no\n";
         }
     }
 
-    
+    return 0;
 }

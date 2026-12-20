@@ -24,81 +24,51 @@ no
 */
 
 #include <iostream>
-#include <cstring>
-
+#include <stack>
+#include <string>
 using namespace std;
 
-typedef struct{
-    char *base;
-    char *top;
-    int stacksize;
-}Stack;
-
-bool init(Stack &s){
-    s.base = new char[100];
-    if(!s.base) return false;
-    s.top = s.base;
-    s.stacksize = 100;
-    return true;
-}
-
-bool empty(Stack s){
-    return s.top == s.base;
-}
-
-bool push(Stack &s , char e){
-    if(s.top - s.base >= 100) return false;
-    *s.top++ = e;
-    return true;
-}
-
-bool top(Stack &s,char &e){
-    if(s.top == s.base) return false;
-    e = *(s.top - 1);
-    return true;
-}
-
-
-bool check(char *exp){
-    Stack s;
-    init(s);
-
-    for(int i = 0 ; exp[i] != '\0' ; i++){
-        char c = exp[i];
-
-        if(c == '(' || c == '[' || c == '{'){
-            push(s,c);
-        }
-        else if(c == ')' || c == ']' || c == '}'){
-            if(empty(s)){
-                return false;
-            }
-
-            char topchar;
-            top(s,topchar);
-
-            if((c == ')' && topchar == '(') || (c == ']' && topchar == '[') || (c == '}' && topchar == '{')){
-                s.top--;
-            }else{
-                return false;
-            }
-        }
-    }
-
-    return empty(s);
-}
-
-int main(){
+int main()
+{
     int t;
     cin >> t;
+
     while(t--){
-        char exp[35];
-        cin >> exp;
-        if(check(exp)){
-            cout << "yes" << endl;
+        string s;
+        cin >> s;
+
+        stack<char> st;
+        bool ok = true;
+
+        for(int i = 0 ; s[i] != '\0' ; i++){
+            char c = s[i];
+
+            if(c == '(' || c == '[' || c == '{'){
+                st.push(c);
+            }else{
+                if(st.empty()){
+                    ok = false;
+                    break;
+                }
+
+                char left = st.top();
+                if((c == ')' && left == '(')
+                   || (c == ']' && left == '[')
+                   || (c == '}' && left == '{')){
+                    st.pop();
+                }else{
+                    ok = false;
+                    break;
+                }
+            }
+        }
+
+        if(ok && st.empty()){
+            cout << "yes\n";
         }else{
-            cout << "no" << endl;
+            cout << "no\n";
         }
     }
+
     return 0;
 }
