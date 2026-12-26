@@ -31,6 +31,7 @@ d表示走到下一坐标的方向，d=1表示向右走，d=2为向下走，d=3为向左走，d=4为向上走。
 */
 
 #include <iostream>
+#include <stack>
 using namespace std;
 
 struct step{
@@ -39,9 +40,8 @@ struct step{
     int dir;
 };
 
-int maze[100][100];
+int maze[101][100];
 bool visited[100][100];
-step path[10000];
 
 int main()
 {
@@ -52,63 +52,71 @@ int main()
     cin >> startRow >> startCol;
     cin >> endRow >> endCol;
 
-    for(int row = 1 ; row <= m ; row++){
-        for(int col = 1 ; col <= n ; col++){
-            cin >> maze[row][col];
+    for(int i = 1 ; i <= m ; i++){
+        for(int j = 1 ; j <= n ; j++){
+            cin >> maze[i][j];
         }
     }
 
-    int dr[5] = {0,0,1,0,-1};
-    int dc[5] = {0,1,0,-1,0};
+    int dr[5] = {0, 0, 1, 0, -1};
+    int dc[5] = {0, 1, 0, -1, 0};
 
-    int top = 0;
-    path[top] = {startRow,startCol,1};
+    stack<step> st;
+    st.push({startRow,startCol,1});
     visited[startRow][startCol] = true;
 
-    while(top >= 0){
-        int row = path[top].row;
-        int col = path[top].col;
-        int dir = path[top].dir;
+    bool found = false;
 
-        if(row == endRow && col == endCol){
+    while(!st.empty()){
+        step cur = st.top();
+
+        if(cur.row == endRow && cur.col == endCol){
+            found = true;
             break;
         }
 
-        if(dir == 5){
-            top--;
-            if(top >= 0){
-                path[top].dir++;
+        if(cur.dir > 4){
+            st.pop();
+            if(!st.empty()){
+                st.top().dir++;
             }
             continue;
-        } 
+        }
 
-        int nextRow = row + dr[dir];
-        int nextCol = col + dc[dir];
+        int nextRow = cur.row + dr[cur.dir];
+        int nextCol = cur.col + dc[cur.dir];
 
         if(nextRow >= 1 && nextRow <= m &&
-        nextCol >= 1 && nextCol <= n &&
-        maze[nextRow][nextCol] == 0 &&
-        !visited[nextRow][nextCol]){
-            visited[nextRow][nextCol] = true;
-            top++;
-            path[top] = {nextRow,nextCol,1};
+            nextCol >= 1 && nextCol <= n &&
+            maze[nextRow][nextCol] == 0 &&
+            !visited[nextRow][nextCol]){
+                visited[nextRow][nextCol] = true;
+                st.push({nextRow,nextCol,1});
         }else{
-            path[top].dir++;
+            st.top().dir++;
         }
     }
 
-    if(top == -1){
+    if(!found){
         cout << "no\n";
         return 0;
     }
 
-    for(int i = 0 ; i <= top ; i++){
-        if(i > 0){
-            cout << ",";
-        }
-        cout << "(" << path[i].row << "," << path[i].col << "," << path[i].dir << ")";
+    stack<step> out;
+    while(!st.empty()){
+        out.push(st.top());
+        st.pop();
+    }
 
+    bool first = true;
+    while(!out.empty()){
+        step s = out.top();
+        out.pop();
+        if(!first) cout << ",";
+        first = false;
+        cout << "(" << s.row << "," << s.col << "," << s.dir << ")";
     }
     cout << "\n";
+
     return 0;
 }

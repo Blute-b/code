@@ -30,116 +30,108 @@ Address Key Next
 */
 
 #include <iostream>
-#include <cstdlib>
 using namespace std;
 
 struct Node{
-    int address;
+    int addr;
     int key;
-    int nextAddress;
-    Node *next;
+    int next_addr;
+    Node* next;
 };
+
+Node* nodemap[100000] = {nullptr};
+bool visited[10005] = {false};
 
 int main()
 {
-    int firstAddress,n;
-    cin >> firstAddress >> n;
-
-    Node *data = new Node[100000];
+    int head_addr,n;
+    cin >> head_addr >> n;
 
     for(int i = 0 ; i < n ; i++){
-        int address,key,nextAddress;
-        cin >> address >> key >> nextAddress;
+        int addr,key,next_addr;
+        cin >> addr >> key >> next_addr;
 
-        data[address].address = address;
-        data[address].key = key;
-        data[address].nextAddress = nextAddress;
+        Node *p = new Node;
+        p->addr = addr;
+        p->key = key;
+        p->next_addr = next_addr;
+        p->next = nullptr;
+
+        nodemap[addr] = p;
     }
 
-    Node *head = new Node;
-    head->next = NULL;
-
-    Node *tail = head;
-
-    int address = firstAddress;
-
-    while(address != -1){
-        Node *s = new Node;
-        
-        s->address = data[address].address;
-        s->key = data[address].key;
-        s->nextAddress = data[address].nextAddress;
-        s->next = NULL;
-
-        tail->next = s;
-        tail = s;
-
-        address = data[address].nextAddress;
-    }
-
-    delete[] data;
-
-    bool appeared[10001] = {false};
-
-    Node *pre = head;
-    Node *p = head->next;
-    int count = 0;
-
-    while(p != NULL){
-        int value = abs(p->key);
-
-        if(appeared[value] == false){
-            appeared[value] = true;
-            count++;
-
-            pre = p;
-            p = p->next;
+    Node* head = nodemap[head_addr];
+    Node* curr = head;
+    while(curr != nullptr){
+        if(curr->next_addr != -1){
+            curr->next = nodemap[curr->next_addr];
         }else{
-            pre->next = p->next;
+            curr->next = nullptr;
+        }
+        curr = curr->next;
+    }
 
-            Node *temp = p;
-            p = p->next;
+    Node* prev = nullptr;
+    curr = head;
+    int len = 0;
 
+    while(curr != nullptr){
+        int abs_key = curr->key;
+        if(abs_key < 0){
+            abs_key = -abs_key;
+        }
+
+        if(visited[abs_key]){
+            prev->next = curr->next;
+            Node* temp = curr;
+            curr = curr->next;
             delete temp;
-        }
-    }
-
-    cout << count << endl;
-
-    p = head->next;
-
-    while(p != NULL){
-        if(p->address < 10000) cout << 0;
-        if(p->address < 1000) cout << 0;
-        if(p->address < 100) cout << 0;
-        if(p->address < 10) cout << 0;
-
-        cout << p->address << " " << p->key << " ";
-
-        if(p->next == NULL){
-            cout << -1;
         }else{
-            int nextAddress = p->next->address;
-
-            if (nextAddress < 10000) cout << 0;
-            if (nextAddress < 1000) cout << 0;
-            if (nextAddress < 100) cout << 0;
-            if (nextAddress < 10) cout << 0;
-
-            cout << nextAddress;
+            visited[abs_key] = true;
+            len++;
+            prev = curr;
+            curr = curr->next;
         }
-        cout << endl;
-        p = p->next;
     }
 
-    p = head;
+    cout << len << "\n";
+    curr = head;
+    while(curr != nullptr){
+        if (curr->addr < 10) {
+            cout << "0000";
+        } else if (curr->addr < 100) {
+            cout << "000";
+        } else if (curr->addr < 1000) {
+            cout << "00";
+        } else if (curr->addr < 10000) {
+            cout << "0";
+        }
+        cout << curr->addr << " " << curr->key << " ";
+        if(curr->next == nullptr){
+            cout << "-1\n";
+        }else{
+            int nextAddr = curr->next->addr;
+            if (nextAddr < 10) {
+                cout << "0000";
+            } else if (nextAddr < 100) {
+                cout << "000";
+            } else if (nextAddr < 1000) {
+                cout << "00";
+            } else if (nextAddr < 10000) {
+                cout << "0";
+            }
+            cout << nextAddr << "\n";
+        }
 
-    while(p != NULL){
-        Node *temp = p;
-         p = p->next;
-         delete temp;
+        curr = curr->next;
     }
 
+    curr = head;
+    while(curr != nullptr){
+        Node* temp = curr;
+        curr = curr->next;
+        delete temp;
+    }
 
     return 0;
 }

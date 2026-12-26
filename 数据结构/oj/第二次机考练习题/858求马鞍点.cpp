@@ -20,26 +20,25 @@
 */
 
 #include <iostream>
-#include <vector>
 using namespace std;
+
+const int MAXN = 105;
+
+int a[MAXN][MAXN];
+int rowMin[MAXN];
+int colMax[MAXN];
 
 int main()
 {
-    int n,m;
+    int n, m;
     cin >> n >> m;
 
-    vector<vector<int>> a(n,vector<int>(m));
-    vector<int> rowMin(n);
-    vector<int> colMax(m);
-
-    for(int i = 0 ; i < n ; i++){
-        for(int j = 0 ; j < m ; j++){
+    for(int i = 0; i < n; i++){
+        for(int j = 0; j < m; j++){
             cin >> a[i][j];
-
             if(j == 0 || a[i][j] < rowMin[i]){
                 rowMin[i] = a[i][j];
             }
-
             if(i == 0 || a[i][j] > colMax[j]){
                 colMax[j] = a[i][j];
             }
@@ -47,19 +46,16 @@ int main()
     }
 
     bool found = false;
-
-    for(int i = 0 ; i < n ; i++){
-        for(int j = 0 ; j < m ; j++){
+    for(int i = 0; i < n; i++){
+        for(int j = 0; j < m; j++){
             if(a[i][j] == rowMin[i] && a[i][j] == colMax[j]){
-                cout << i + 1 << ' ' << j + 1 << ' ' << a[i][j] << '\n';
+                cout << i+1 << ' ' << j+1 << ' ' << a[i][j] << '\n';
                 found = true;
             }
         }
     }
 
-    if(!found){
-        cout << "NO\n";
-    }
+    if(!found) cout << "NO\n";
 
     return 0;
 }
